@@ -1,7 +1,14 @@
 #!/bin/sh
+set -e
 
-uv venv --python 3.12 .venv
-source .venv/bin/activate
-uv pip install sympy seaborn matplotlib numpy scipy ipykernel
+if [ ! -x .venv/bin/python ]; then
+    uv venv --python 3.12 .venv
+fi
+. .venv/bin/activate
+uv pip install sympy seaborn matplotlib numpy scipy ipykernel jupyter
 
-uv run --with jupyter jupyter lab
+if ! python -c 'import torch; assert torch.version.cuda is None and torch.version.hip is None' 2>/dev/null; then
+    uv pip install --torch-backend cpu --reinstall-package torch torch
+fi
+
+exec jupyter lab
